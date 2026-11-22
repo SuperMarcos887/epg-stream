@@ -1,41 +1,3 @@
-Ran inspect Prima Sport channels and programmes in RO1
-Ran read Prima Sport lines in canali.m3u
-Ran test EPG script logic on RO1
-Ran inspect start/stop timestamps for Prima Sport
-Ran check RO files on epgshare01
-Ran check Prima Sport in RO2
-Ran check RO2 program stop timestamps
-Ran test programs today for RO1 and RO2 · Exited with code 1
-Ran verify today programs in RO1 and RO2
-
-Ho analizzato i file direttamente sul server `epgshare01.online` e ho trovato la causa esatta:
-
-### 🔎 La Causa Reale
-
-Nel file **`epg_ripper_RO1.xml.gz`**, il provider rumeno ha un disallineamento temporale:
-- **`Prima.Sport.3.HD.ro`**, **`4`** e **`5`** hanno i palinsesti aggiornati fino al 24 Novembre (ecco perché su di essi vedi regolarmente l'EPG);
-- **`Prima.Sport.1.HD.ro`** e **`Prima.Sport.2.HD.ro`**, invece, sono **fermi a giovedì 19 Novembre** (nel file ci sono solo repliche vecchie e per oggi **ci sono esattamente 0 programmi**).
-
----
-
-### 💡 La Soluzione: `epg_ripper_RO2.xml.gz`
-
-Sullo stesso server è presente il feed gemello **`epg_ripper_RO2.xml.gz`**, dove **tutti e 5 i canali Prima Sport sono perfettamente aggiornati in tempo reale per oggi e fino al 26 Novembre**.
-
-Nel file `RO2`, gli identificatori dei canali usano le parentesi attorno ad HD:
-- `Prima.Sport.1.(HD).ro` (27 programmi oggi)
-- `Prima.Sport.2.(HD).ro` (30 programmi oggi)
-- `Prima.Sport.3.(HD).ro`
-- `Prima.Sport.4.(HD).ro`
-- `Prima.Sport.5.(HD).ro`
-
-Aggiungendo la sorgente `RO2.xml.gz` e mappando le varianti con parentesi verso il tuo target `Prima.Sport.X.HD.ro`, **anche Prima Sport 1 e 2 avranno il palinsesto completo per oggi e per i prossimi giorni**!
-
----
-
-### 📄 Lo Script Completo Aggiornato
-
-```python
 import gzip
 import os
 import re
@@ -677,4 +639,3 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
 
 if __name__ == "__main__":
     process_epg("epg.xml.gz")
-```
