@@ -7,7 +7,7 @@ import requests
 import xml.etree.ElementTree as ET
 
 # ==============================================================================
-# 1. LE 20 SORGENTI EPG COMPLETE
+# 1. LE 21 SORGENTI EPG COMPLETE
 # ==============================================================================
 EPG_URLS = [
     # Nazionali e Sky Sport Italia / Cinema / DAZN
@@ -48,12 +48,18 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
     # SPOTV 1-2 Filippine
     "https://epgshare01.online/epgshare01/epg_ripper_PH1.xml.gz",
+    # Romania: Prima Sport 1-5 HD
+    "https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz",
 ]
 
 # ==============================================================================
 # 2. TARGET IDS (Tutti i tvg-id usati in canali.m3u e nelle varianti ammesse)
 # ==============================================================================
 TARGET_IDS = {
+    # Romania: Prima Sport 1-5
+    "Prima.Sport.1.HD.ro", "Prima.Sport.2.HD.ro", "Prima.Sport.3.HD.ro",
+    "Prima.Sport.4.HD.ro", "Prima.Sport.5.HD.ro",
+
     # Abu Dhabi Sports
     "AD.Sports.1.HD.ae", "AD.Sports.2.HD.ae",
 
@@ -177,6 +183,13 @@ TARGET_IDS = {
 # 3. ID MAPPING (Normalizza e mappa varianti verso i target)
 # ==============================================================================
 ID_MAPPING = {
+    # --- PRIMA SPORT ROMANIA (da RO1: mappa varianti con e senza HD) ---
+    "Prima.Sport.1.ro": ["Prima.Sport.1.HD.ro"],
+    "Prima.Sport.2.ro": ["Prima.Sport.2.HD.ro"],
+    "Prima.Sport.3.ro": ["Prima.Sport.3.HD.ro"],
+    "Prima.Sport.4.ro": ["Prima.Sport.4.HD.ro"],
+    "Prima.Sport.5.ro": ["Prima.Sport.5.HD.ro"],
+
     # --- NAZIONALI ITALIA (da wltv.gz e IT1) ---
     "rete4": ["Rete4.it"],
     "canale5": ["Canale5.it"],
@@ -330,6 +343,14 @@ ID_MAPPING = {
 }
 
 DISPLAY_NAMES = {
+    # Prima Sport Romania
+    "Prima.Sport.1.HD.ro": "Prima Sport 1 HD",
+    "Prima.Sport.2.HD.ro": "Prima Sport 2 HD",
+    "Prima.Sport.3.HD.ro": "Prima Sport 3 HD",
+    "Prima.Sport.4.HD.ro": "Prima Sport 4 HD",
+    "Prima.Sport.5.HD.ro": "Prima Sport 5 HD",
+
+    # Match TV Russia
     "Match.TV.ru": "Match!",
     "Match.Futbol.1.ru": "Match! Futbol 1",
     "Match.Futbol.2.ru": "Match! Futbol 2",
@@ -337,6 +358,8 @@ DISPLAY_NAMES = {
     "Match.Arena.ru": "Match! Arena",
     "Match.Premier.ru": "Match! Premier",
     "Match.Fight.ru": "Match! Fight",
+
+    # Nova Sport SK
     "Nova.Sport.1.HD.sk": "Nova Sport 1 HD",
     "Nova.Sport.2.HD.sk": "Nova Sport 2 HD",
     "Nova.Sport.3.HD.sk": "Nova Sport 3 HD",
@@ -572,8 +595,8 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
 
         # Verifica canali chiave
         canali_verifica = [
-            "CANAL+.Sport.HD.sk", "Canal+.Sport.2.cz", "CANAL+.Sport.4.HD.sk",
-            "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
+            "Prima.Sport.1.HD.ro", "CANAL+.Sport.HD.sk", "Canal+.Sport.2.cz",
+            "CANAL+.Sport.4.HD.sk", "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
             "RSI.LA.2.ch", "Sky.Sport..251.it", "beINSports1.au",
             "CBS.Sports.Golazo.Network.us2", "SPORT.TV1.HD.pt",
             "TNT.Sports.1.HD.ie", "Sky.Sport.F1.de", "ESPN.MX.mx",
