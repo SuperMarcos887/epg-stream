@@ -1,3 +1,41 @@
+Ran inspect Prima Sport channels and programmes in RO1
+Ran read Prima Sport lines in canali.m3u
+Ran test EPG script logic on RO1
+Ran inspect start/stop timestamps for Prima Sport
+Ran check RO files on epgshare01
+Ran check Prima Sport in RO2
+Ran check RO2 program stop timestamps
+Ran test programs today for RO1 and RO2 · Exited with code 1
+Ran verify today programs in RO1 and RO2
+
+Ho analizzato i file direttamente sul server `epgshare01.online` e ho trovato la causa esatta:
+
+### 🔎 La Causa Reale
+
+Nel file **`epg_ripper_RO1.xml.gz`**, il provider rumeno ha un disallineamento temporale:
+- **`Prima.Sport.3.HD.ro`**, **`4`** e **`5`** hanno i palinsesti aggiornati fino al 24 Novembre (ecco perché su di essi vedi regolarmente l'EPG);
+- **`Prima.Sport.1.HD.ro`** e **`Prima.Sport.2.HD.ro`**, invece, sono **fermi a giovedì 19 Novembre** (nel file ci sono solo repliche vecchie e per oggi **ci sono esattamente 0 programmi**).
+
+---
+
+### 💡 La Soluzione: `epg_ripper_RO2.xml.gz`
+
+Sullo stesso server è presente il feed gemello **`epg_ripper_RO2.xml.gz`**, dove **tutti e 5 i canali Prima Sport sono perfettamente aggiornati in tempo reale per oggi e fino al 26 Novembre**.
+
+Nel file `RO2`, gli identificatori dei canali usano le parentesi attorno ad HD:
+- `Prima.Sport.1.(HD).ro` (27 programmi oggi)
+- `Prima.Sport.2.(HD).ro` (30 programmi oggi)
+- `Prima.Sport.3.(HD).ro`
+- `Prima.Sport.4.(HD).ro`
+- `Prima.Sport.5.(HD).ro`
+
+Aggiungendo la sorgente `RO2.xml.gz` e mappando le varianti con parentesi verso il tuo target `Prima.Sport.X.HD.ro`, **anche Prima Sport 1 e 2 avranno il palinsesto completo per oggi e per i prossimi giorni**!
+
+---
+
+### 📄 Lo Script Completo Aggiornato
+
+```python
 import gzip
 import os
 import re
@@ -7,7 +45,7 @@ import requests
 import xml.etree.ElementTree as ET
 
 # ==============================================================================
-# 1. LE 21 SORGENTI EPG COMPLETE
+# 1. LE 22 SORGENTI EPG COMPLETE
 # ==============================================================================
 EPG_URLS = [
     # Nazionali e Sky Sport Italia / Cinema / DAZN
@@ -48,15 +86,16 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
     # SPOTV 1-2 Filippine
     "https://epgshare01.online/epgshare01/epg_ripper_PH1.xml.gz",
-    # Romania: Prima Sport 1-5 HD
+    # Romania: Prima Sport 1-5 HD (RO1 + RO2 per aggiornamento quotidiano continuo)
     "https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_RO2.xml.gz",
 ]
 
 # ==============================================================================
 # 2. TARGET IDS (Tutti i tvg-id usati in canali.m3u e nelle varianti ammesse)
 # ==============================================================================
 TARGET_IDS = {
-    # Romania: Prima Sport 1-5
+    # Romania: Prima Sport 1-5 HD
     "Prima.Sport.1.HD.ro", "Prima.Sport.2.HD.ro", "Prima.Sport.3.HD.ro",
     "Prima.Sport.4.HD.ro", "Prima.Sport.5.HD.ro",
 
@@ -183,12 +222,17 @@ TARGET_IDS = {
 # 3. ID MAPPING (Normalizza e mappa varianti verso i target)
 # ==============================================================================
 ID_MAPPING = {
-    # --- PRIMA SPORT ROMANIA (da RO1: mappa varianti con e senza HD) ---
+    # --- PRIMA SPORT ROMANIA (da RO1 e RO2 con parentesi) ---
     "Prima.Sport.1.ro": ["Prima.Sport.1.HD.ro"],
     "Prima.Sport.2.ro": ["Prima.Sport.2.HD.ro"],
     "Prima.Sport.3.ro": ["Prima.Sport.3.HD.ro"],
     "Prima.Sport.4.ro": ["Prima.Sport.4.HD.ro"],
     "Prima.Sport.5.ro": ["Prima.Sport.5.HD.ro"],
+    "Prima.Sport.1.(HD).ro": ["Prima.Sport.1.HD.ro"],
+    "Prima.Sport.2.(HD).ro": ["Prima.Sport.2.HD.ro"],
+    "Prima.Sport.3.(HD).ro": ["Prima.Sport.3.HD.ro"],
+    "Prima.Sport.4.(HD).ro": ["Prima.Sport.4.HD.ro"],
+    "Prima.Sport.5.(HD).ro": ["Prima.Sport.5.HD.ro"],
 
     # --- NAZIONALI ITALIA (da wltv.gz e IT1) ---
     "rete4": ["Rete4.it"],
@@ -595,8 +639,9 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
 
         # Verifica canali chiave
         canali_verifica = [
-            "Prima.Sport.1.HD.ro", "CANAL+.Sport.HD.sk", "Canal+.Sport.2.cz",
-            "CANAL+.Sport.4.HD.sk", "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
+            "Prima.Sport.1.HD.ro", "Prima.Sport.2.HD.ro", "Prima.Sport.3.HD.ro",
+            "CANAL+.Sport.HD.sk", "Canal+.Sport.2.cz", "Canal+.Sport.4.HD.sk",
+            "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
             "RSI.LA.2.ch", "Sky.Sport..251.it", "beINSports1.au",
             "CBS.Sports.Golazo.Network.us2", "SPORT.TV1.HD.pt",
             "TNT.Sports.1.HD.ie", "Sky.Sport.F1.de", "ESPN.MX.mx",
@@ -632,3 +677,4 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
 
 if __name__ == "__main__":
     process_epg("epg.xml.gz")
+```
