@@ -7,7 +7,7 @@ import requests
 import xml.etree.ElementTree as ET
 
 # ==============================================================================
-# 1. LE 22 SORGENTI EPG COMPLETE
+# 1. LE 21 SORGENTI EPG COMPLETE
 # ==============================================================================
 EPG_URLS = [
     # Nazionali e Sky Sport Italia / Cinema / DAZN
@@ -15,13 +15,11 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz",
     # Sky Sport Germania & Austria 1-8
     "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
-    # Canal+ Sport 1-8 CZ & Sport 1-2 CZ
+    # Sport 1-2 CZ
     "https://epgshare01.online/epgshare01/epg_ripper_CZ1.xml.gz",
-    # Nova Sport 1-6 HD & Canal+ Sport SK (Slovacchia)
-    "https://epgshare01.online/epgshare01/epg_ripper_SK1.xml.gz",
     # Match! Canali Sport Russia
     "https://epgshare01.online/epgshare01/epg_ripper_UA1.xml.gz",
-    # Eleven Sports 1-4 PL & Canal+ Sport PL
+    # Eleven Sports 1-4 PL
     "https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz",
     # Setanta Sports 1 & 2 HD (Lettonia / Baltici)
     "https://epgshare01.online/epgshare01/epg_ripper_LV1.xml.gz",
@@ -75,16 +73,8 @@ TARGET_IDS = {
     "Arena.Sport.5.HD.hr", "Arena.Sport.6.HD.hr", "Arena.Sport.7.HD.hr", "Arena.Sport.8.HD.hr",
     "Arena.Sport.9.HD.hr", "Arena.Sport.10.HD.hr",
 
-    # Canal+ Sport CZ & SK (Entrambi i suffissi per match 100%)
-    "Canal+.Sport.cz", "Canal+.Sport.2.cz", "Canal+.Sport.3.cz", "Canal+.Sport.4.cz",
-    "Canal+.Sport.5.cz", "Canal+.Sport.6.cz", "Canal+.Sport.7.cz", "Canal+.Sport.8.cz",
-    "CANAL+.Sport.HD.sk", "CANAL+.Sport.4.HD.sk", "CANAL+.Sport.5.HD.sk",
-    "CANAL+.Sport.6.HD.sk", "CANAL+.Sport.7.HD.sk", "CANAL+.Sport.8.HD.sk",
+    # Sport 1-2 CZ
     "Sport1.cz", "Sport2.cz",
-
-    # Nova Sport 1-6 HD
-    "Nova.Sport.1.HD.sk", "Nova.Sport.2.HD.sk", "Nova.Sport.3.HD.sk",
-    "Nova.Sport.4.HD.sk", "Nova.Sport.5.HD.sk", "Nova.Sport.6.HD.sk",
 
     # Match! Sport Russia
     "Match.TV.ru", "Match.Futbol.1.ru", "Match.Futbol.2.ru", "Match.Futbol.3.ru",
@@ -227,22 +217,6 @@ ID_MAPPING = {
     "RSI.La.2.ch": ["RSI.LA.2.ch", "RSI.La.2.ch"],
     "RSI.La.1.ch": ["RSI.La.1.ch"],
 
-    # --- CANAL+ SPORT CZ / SK ---
-    "CANAL+.Sport.HD.sk": ["CANAL+.Sport.HD.sk", "Canal+.Sport.cz"],
-    "Canal+.Sport.cz": ["CANAL+.Sport.HD.sk", "Canal+.Sport.cz"],
-    "Canal+.Sport.2.cz": ["Canal+.Sport.2.cz"],
-    "Canal+.Sport.3.cz": ["Canal+.Sport.3.cz"],
-    "CANAL+.Sport.4.HD.sk": ["CANAL+.Sport.4.HD.sk", "Canal+.Sport.4.cz"],
-    "Canal+.Sport.4.cz": ["CANAL+.Sport.4.HD.sk", "Canal+.Sport.4.cz"],
-    "CANAL+.Sport.5.HD.sk": ["CANAL+.Sport.5.HD.sk", "Canal+.Sport.5.cz"],
-    "Canal+.Sport.5.cz": ["CANAL+.Sport.5.HD.sk", "Canal+.Sport.5.cz"],
-    "CANAL+.Sport.6.HD.sk": ["CANAL+.Sport.6.HD.sk", "Canal+.Sport.6.cz"],
-    "Canal+.Sport.6.cz": ["CANAL+.Sport.6.HD.sk", "Canal+.Sport.6.cz"],
-    "CANAL+.Sport.7.HD.sk": ["CANAL+.Sport.7.HD.sk", "Canal+.Sport.7.cz"],
-    "Canal+.Sport.7.cz": ["CANAL+.Sport.7.HD.sk", "Canal+.Sport.7.cz"],
-    "CANAL+.Sport.8.HD.sk": ["CANAL+.Sport.8.HD.sk", "Canal+.Sport.8.cz"],
-    "Canal+.Sport.8.cz": ["CANAL+.Sport.8.HD.sk", "Canal+.Sport.8.cz"],
-
     # --- SKY SPORT CALCIO / 251-261 (da IT1 con doppio punto) ---
     "Sky.Sport..251.it": ["Sky.Sport..251.it", "Sky.Sport.251.it"],
     "Sky.Sport.251.it": ["Sky.Sport..251.it", "Sky.Sport.251.it"],
@@ -364,14 +338,6 @@ DISPLAY_NAMES = {
     "Match.Arena.ru": "Match! Arena",
     "Match.Premier.ru": "Match! Premier",
     "Match.Fight.ru": "Match! Fight",
-
-    # Nova Sport SK
-    "Nova.Sport.1.HD.sk": "Nova Sport 1 HD",
-    "Nova.Sport.2.HD.sk": "Nova Sport 2 HD",
-    "Nova.Sport.3.HD.sk": "Nova Sport 3 HD",
-    "Nova.Sport.4.HD.sk": "Nova Sport 4 HD",
-    "Nova.Sport.5.HD.sk": "Nova Sport 5 HD",
-    "Nova.Sport.6.HD.sk": "Nova Sport 6 HD",
 }
 
 # ==============================================================================
@@ -602,7 +568,6 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
         # Verifica canali chiave
         canali_verifica = [
             "Prima.Sport.1.HD.ro", "Prima.Sport.2.HD.ro", "Prima.Sport.3.HD.ro",
-            "CANAL+.Sport.HD.sk", "Canal+.Sport.2.cz", "Canal+.Sport.4.HD.sk",
             "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
             "RSI.LA.2.ch", "Sky.Sport..251.it", "beINSports1.au",
             "CBS.Sports.Golazo.Network.us2", "SPORT.TV1.HD.pt",
