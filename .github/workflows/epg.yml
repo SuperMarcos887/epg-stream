@@ -3,7 +3,7 @@ name: Update EPG
 on:
   schedule:
     # Si avvia in automatico ogni giorno alle 04:30 UTC
-    - cron: '30 4 * * *'
+    - cron: '15 23,5,11,17 * * *'
   # Consente l'avvio manuale quando vuoi
   workflow_dispatch:
 
