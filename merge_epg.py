@@ -7,7 +7,7 @@ import requests
 import xml.etree.ElementTree as ET
 
 # ==============================================================================
-# 1. LE 21 SORGENTI EPG COMPLETE
+# 1. LE SORGENTI EPG COMPLETE (25)
 # ==============================================================================
 EPG_URLS = [
     # Nazionali e Sky Sport Italia / Cinema / DAZN
@@ -17,26 +17,34 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz",
     # Sport 1-2 CZ
     "https://epgshare01.online/epgshare01/epg_ripper_CZ1.xml.gz",
+    # Slovacchia: Eurosport 1-2 HD SK
+    "https://epgshare01.online/epgshare01/epg_ripper_SK1.xml.gz",
     # Match! Canali Sport Russia
     "https://epgshare01.online/epgshare01/epg_ripper_UA1.xml.gz",
     # Eleven Sports 1-4 PL
     "https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz",
+    # Olanda: Ziggo Sport 1-5
+    "https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz",
+    # Spagna: DAZN 1-2 Bar
+    "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
     # Setanta Sports 1 & 2 HD (Lettonia / Baltici)
     "https://epgshare01.online/epgshare01/epg_ripper_LV1.xml.gz",
     # Arena Sport Premium 1 e Arena Sport 2-5 (Bosnia / Serbia)
     "https://epgshare01.online/epgshare01/epg_ripper_RS1.xml.gz",
-    # Abu Dhabi Sports 1 & 2 HD
+    # Abu Dhabi Sports 1 & 2 HD + STARZPLAY Sports 1-3
     "https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz",
     # Arena Sport 1-10 HR (Croazia)
     "https://epgshare01.online/epgshare01/epg_ripper_HR1.xml.gz",
     # Svizzera RSI LA 1-2
     "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz",
-    # ESPN 1-6 Brasile
+    # Brasile: ESPN 1-6 + SporTV 1-3
     "https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz",
     "https://epgshare01.online/epgshare01/epg_ripper_BR2.xml.gz",
-    # ESPN 1-4 Messico
+    # Messico: ESPN 1-4 & Sky Sports 16 (LaLiga)
     "https://epgshare01.online/epgshare01/epg_ripper_MX1.xml.gz",
-    # TNT Sports 1-4 UK/Irlanda
+    # Sud America (Uruguay): DSPORTS, DSPORTS 2, DSPORTS +
+    "https://epgshare01.online/epgshare01/epg_ripper_UY1.xml.gz",
+    # TNT Sports 1-4 UK/Irlanda + Sky Sports Premier League IE
     "https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz",
     # Sport TV 1-7 Portogallo & Eleven Sports PT
     "https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz",
@@ -59,8 +67,9 @@ TARGET_IDS = {
     "Prima.Sport.1.HD.ro", "Prima.Sport.2.HD.ro", "Prima.Sport.3.HD.ro",
     "Prima.Sport.4.HD.ro", "Prima.Sport.5.HD.ro",
 
-    # Abu Dhabi Sports
+    # Abu Dhabi Sports & STARZPLAY Sports (UAE)
     "AD.Sports.1.HD.ae", "AD.Sports.2.HD.ae",
+    "STARZPLAY.Sports.1.ae", "STARZPLAY.Sports.2.ae", "STARZPLAY.Sports.3.ae",
 
     # Setanta Sports Baltici
     "Setanta.Sports.1.HD.lv", "Setanta.Sports.2.HD.lv",
@@ -73,8 +82,18 @@ TARGET_IDS = {
     "Arena.Sport.5.HD.hr", "Arena.Sport.6.HD.hr", "Arena.Sport.7.HD.hr", "Arena.Sport.8.HD.hr",
     "Arena.Sport.9.HD.hr", "Arena.Sport.10.HD.hr",
 
-    # Sport 1-2 CZ
+    # Sport 1-2 CZ & Eurosport SK
     "Sport1.cz", "Sport2.cz",
+    "Eurosport.1.HD.sk", "Eurosport.2.HD.sk",
+
+    # Olanda: Ziggo Sport 1-5
+    "Ziggo.Sport.1.nl", "Ziggo.Sport.2.nl", "Ziggo.Sport.3.nl", "Ziggo.Sport.4.nl", "Ziggo.Sport.5.nl",
+
+    # Spagna: DAZN Bar
+    "DAZN.1.Bar.es", "DAZN.2.Bar.es",
+
+    # Sud America: DSPORTS
+    "DSPORTS.(COL).(DTSC).co", "DSPORTS.2.(DTS2).co", "DSPORTS.+(DTS+).co",
 
     # Match! Sport Russia
     "Match.TV.ru", "Match.Futbol.1.ru", "Match.Futbol.2.ru", "Match.Futbol.3.ru",
@@ -110,15 +129,18 @@ TARGET_IDS = {
     # Svizzera RSI LA 1-2
     "RSI.La.1.ch", "RSI.La.2.ch", "RSI.LA.2.ch",
 
-    # ESPN Brasile & Fox Sports
+    # ESPN Brasile, SporTV 1-3 & Fox Sports
     "ESPN.br", "ESPN.2.br", "ESPN.3.br", "ESPN.4.br", "ESPN.5.br", "ESPN.6.br", "Fox.Sports.2.br",
+    "SporTV.br", "SporTV.2.br", "SporTV.3.br",
 
-    # ESPN Messico
+    # ESPN Messico & Sky Sports 16 (LaLiga)
     "ESPN.mx", "ESPN.MX.mx", "ESPN.2.mx", "ESPN.3.mx", "ESPN.4.mx",
+    "Sky.Sports.16.mx",
 
-    # TNT Sports UK / Irlanda
+    # TNT Sports & Sky Sports UK / Irlanda
     "TNT.Sports.1.uk", "TNT.Sports.2.uk", "TNT.Sports.3.uk", "TNT.Sports.4.uk", "TNT.Sports.Ultimate.uk",
     "TNT.Sports.1.HD.ie", "TNT.Sports.2.HD.ie", "TNT.Sports.3.HD.ie", "TNT.Sports.4.HD.ie",
+    "Sky.Sports.Premier.League.HD.ie",
 
     # USA Sports
     "CBS.Sports.Golazo.Network.us", "CBS.Sports.Golazo.Network.us2",
@@ -276,7 +298,7 @@ ID_MAPPING = {
     "DAZN.5.pt": ["DAZN.5.pt", "eleven-sport5-pt"],
     "DAZN.6.pt": ["DAZN.6.pt", "eleven-sport6-pt"],
 
-    # --- TNT SPORTS IRLANDA / UK (da IE1) ---
+    # --- TNT SPORTS & SKY SPORTS IRLANDA / UK (da IE1) ---
     "TNT.Sports.1.HD.ie": ["TNT.Sports.1.HD.ie", "TNT.Sports.1.uk"],
     "TNT.Sports.2.HD.ie": ["TNT.Sports.2.HD.ie", "TNT.Sports.2.uk"],
     "TNT.Sports.3.HD.ie": ["TNT.Sports.3.HD.ie", "TNT.Sports.3.uk"],
@@ -285,6 +307,7 @@ ID_MAPPING = {
     "TNT.Sports.2.ie": ["TNT.Sports.2.HD.ie", "TNT.Sports.2.uk"],
     "TNT.Sports.3.ie": ["TNT.Sports.3.HD.ie", "TNT.Sports.3.uk"],
     "TNT.Sports.4.ie": ["TNT.Sports.4.HD.ie", "TNT.Sports.4.uk"],
+    "Sky.Sports.Premier.League.ie": ["Sky.Sports.Premier.League.HD.ie"],
 
     # --- SKY SPORT GERMANIA (da DE1) ---
     "Sky.Sport.F1.de": ["Sky.Sport.F1.de", "Sky.Sport.F1.HD.de"],
@@ -293,9 +316,20 @@ ID_MAPPING = {
     "Sky.Sport.Tennis.de": ["Sky.Sport.Tennis.de", "Sky.Sport.Tennis.HD.de"],
     "Sky.Sport.News.de": ["Sky.Sport.News.de"],
 
-    # --- ESPN MESSICO (da MX1) ---
+    # --- ESPN MESSICO & SKY SPORTS 16 (da MX1) ---
     "ESPN.MX.mx": ["ESPN.MX.mx", "ESPN.mx"],
     "ESPN.mx": ["ESPN.MX.mx", "ESPN.mx"],
+    "Canal.Sky.Sports.16.mx": ["Sky.Sports.16.mx"],
+
+    # --- BRASILE SPORTV (fallback da BR1 verso id canonici BR2) ---
+    "São.Paulo/SP..SporTV.br": ["SporTV.br"],
+    "São.Paulo/SP..SporTV.2.br": ["SporTV.2.br"],
+    "São.Paulo/SP..SporTV.3..br": ["SporTV.3.br"],
+
+    # --- SUD AMERICA DSPORTS (da UY1 verso id canali.m3u) ---
+    "[SPOARHD].DSports.Argentina.HD.uy": ["DSPORTS.(COL).(DTSC).co"],
+    "[DT2SPT].DirecTV2.Sports.uy": ["DSPORTS.2.(DTS2).co"],
+    "[SPOPLH].DSports.+.HD.uy": ["DSPORTS.+(DTS+).co"],
 
     # --- MATCH TV RUSSIA (da UA1) ---
     "Матч.ТВ.HD.[RU].ua": ["Match.TV.ru"],
@@ -312,11 +346,14 @@ ID_MAPPING = {
     "Матч.Премьер.[RU].ua": ["Match.Premier.ru"],
     "Матч!.Боец.[RU].ua": ["Match.Fight.ru"],
 
-    # Abu Dhabi Sports
+    # Abu Dhabi Sports & STARZPLAY Sports (da AE1)
     "en:.Abu.Dhabi.Sports.1.ae": ["AD.Sports.1.HD.ae"],
     "en:.Abu.Dhabi.Sports.2.ae": ["AD.Sports.2.HD.ae"],
     "Abu.Dhabi.Sports.1.ae": ["AD.Sports.1.HD.ae"],
     "Abu.Dhabi.Sports.2.ae": ["AD.Sports.2.HD.ae"],
+    "en:.STARZPLAY.Sports.1.ae": ["STARZPLAY.Sports.1.ae"],
+    "en:.STARZPLAY.Sports.2.ae": ["STARZPLAY.Sports.2.ae"],
+    "en:.STARZPLAY.Sports.3.ae": ["STARZPLAY.Sports.3.ae"],
 
     # Arena Sport RS
     "Arena.Sport.Premium.1.rs": ["Arena.PREMIUM.1.rs"],
@@ -329,6 +366,16 @@ DISPLAY_NAMES = {
     "Prima.Sport.3.HD.ro": "Prima Sport 3 HD",
     "Prima.Sport.4.HD.ro": "Prima Sport 4 HD",
     "Prima.Sport.5.HD.ro": "Prima Sport 5 HD",
+
+    # STARZPLAY Sports UAE
+    "STARZPLAY.Sports.1.ae": "STARZPLAY Sports 1",
+    "STARZPLAY.Sports.2.ae": "STARZPLAY Sports 2",
+    "STARZPLAY.Sports.3.ae": "STARZPLAY Sports 3",
+
+    # DSPORTS
+    "DSPORTS.(COL).(DTSC).co": "DSPORTS",
+    "DSPORTS.2.(DTS2).co": "DSPORTS 2",
+    "DSPORTS.+(DTS+).co": "DSPORTS +",
 
     # Match TV Russia
     "Match.TV.ru": "Match!",
@@ -568,7 +615,10 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
         # Verifica canali chiave
         canali_verifica = [
             "Prima.Sport.1.HD.ro", "Prima.Sport.2.HD.ro", "Prima.Sport.3.HD.ro",
-            "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
+            "Ziggo.Sport.1.nl", "SporTV.br", "STARZPLAY.Sports.1.ae",
+            "DAZN.1.Bar.es", "DSPORTS.(COL).(DTSC).co",
+            "Sky.Sports.Premier.League.HD.ie", "Sky.Sports.16.mx",
+            "Eurosport.1.HD.sk", "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
             "RSI.LA.2.ch", "Sky.Sport..251.it", "beINSports1.au",
             "CBS.Sports.Golazo.Network.us2", "SPORT.TV1.HD.pt",
             "TNT.Sports.1.HD.ie", "Sky.Sport.F1.de", "ESPN.MX.mx",
@@ -578,7 +628,7 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
         for ck in canali_verifica:
             presente = "SI" if ck in channels_collected else "NO"
             progs = sum(1 for p in programmes_collected if p.attrib.get("channel") == ck)
-            print(f" - {ck:<32}: Canale presente = {presente:<3} | Programmi = {progs}")
+            print(f" - {ck:<34}: Canale presente = {presente:<3} | Programmi = {progs}")
 
         # Generazione XML finale
         root_out = ET.Element("tv", {"generator-info-name": "SuperTeo EPG Generator 2.0"})
