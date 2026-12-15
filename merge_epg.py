@@ -7,7 +7,7 @@ import requests
 import xml.etree.ElementTree as ET
 
 # ==============================================================================
-# 1. LE SORGENTI EPG COMPLETE (25)
+# 1. LE 26 SORGENTI EPG COMPLETE
 # ==============================================================================
 EPG_URLS = [
     # Nazionali e Sky Sport Italia / Cinema / DAZN
@@ -50,6 +50,8 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz",
     # USA: CBS Golazo Network, Fox Deportes HD, Fox Sports 4K
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
+    # Fubo Sports Network (da Plex US)
+    "https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz",
     # beIN Sports 1-3 Australia
     "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
     # SPOTV 1-2 Filippine
@@ -146,6 +148,7 @@ TARGET_IDS = {
     "CBS.Sports.Golazo.Network.us", "CBS.Sports.Golazo.Network.us2",
     "Fox.Deportes.us", "Fox.Deportes.HD.us2",
     "Fox.Sports.1.us", "Fox.Sports.2.us", "Fox.Sports.4K.us2",
+    "Fubo.Sports.1.us",
 
     # Australia beIN Sports
     "beIN.Sports.1.au", "beIN.Sports.2.au", "beIN.Sports.3.au",
@@ -275,12 +278,13 @@ ID_MAPPING = {
     "beIN.Sports.2.au": ["beINSports2.au", "beIN.Sports.2.au"],
     "beIN.Sports.3.au": ["beINSports3.au", "beIN.Sports.3.au"],
 
-    # --- USA: GOLAZO & FOX DEPORTES & 4K (da US2) ---
+    # --- USA: GOLAZO, FOX DEPORTES, 4K & FUBO SPORTS (da US2 e PLEX1) ---
     "CBS.Sports.Golazo.Network.us2": ["CBS.Sports.Golazo.Network.us2", "CBS.Sports.Golazo.Network.us"],
     "CBS.Sports.Golazo.Network.us": ["CBS.Sports.Golazo.Network.us2", "CBS.Sports.Golazo.Network.us"],
     "Fox.Deportes.HD.us2": ["Fox.Deportes.HD.us2", "Fox.Deportes.us"],
     "Fox.Deportes.us": ["Fox.Deportes.HD.us2", "Fox.Deportes.us"],
     "Fox.Sports.4K.us2": ["Fox.Sports.4K.us2"],
+    "plex.tv.Fubo.Sports.Network.plex": ["Fubo.Sports.1.us"],
 
     # --- PORTOGALLO SPORT TV & DAZN (ELEVEN) PT (da PT1) ---
     "SPORT.TV1.HD.pt": ["SPORT.TV1.HD.pt", "Sport.TV.1.pt"],
@@ -376,6 +380,9 @@ DISPLAY_NAMES = {
     "DSPORTS.(COL).(DTSC).co": "DSPORTS",
     "DSPORTS.2.(DTS2).co": "DSPORTS 2",
     "DSPORTS.+(DTS+).co": "DSPORTS +",
+
+    # Fubo Sports US
+    "Fubo.Sports.1.us": "Fubo Sports Network",
 
     # Match TV Russia
     "Match.TV.ru": "Match!",
@@ -616,9 +623,10 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
         canali_verifica = [
             "Prima.Sport.1.HD.ro", "Prima.Sport.2.HD.ro", "Prima.Sport.3.HD.ro",
             "Ziggo.Sport.1.nl", "SporTV.br", "STARZPLAY.Sports.1.ae",
-            "DAZN.1.Bar.es", "DSPORTS.(COL).(DTSC).co",
+            "DAZN.1.Bar.es", "DSPORTS.(COL).(DTSC).co", "Fubo.Sports.1.us",
             "Sky.Sports.Premier.League.HD.ie", "Sky.Sports.16.mx",
-            "Eurosport.1.HD.sk", "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
+            "Eurosport.1.HD.sk", "Match.TV.ru", "Match.Arena.ru",
+            "Rete4.it", "Canale5.it", "Italia1.it", "Tv8.it",
             "RSI.LA.2.ch", "Sky.Sport..251.it", "beINSports1.au",
             "CBS.Sports.Golazo.Network.us2", "SPORT.TV1.HD.pt",
             "TNT.Sports.1.HD.ie", "Sky.Sport.F1.de", "ESPN.MX.mx",
