@@ -7,7 +7,7 @@ import requests
 import xml.etree.ElementTree as ET
 
 # ==============================================================================
-# 1. LE 26 SORGENTI EPG COMPLETE
+# 1. LE 27 SORGENTI EPG COMPLETE
 # ==============================================================================
 EPG_URLS = [
     # Nazionali e Sky Sport Italia / Cinema / DAZN
@@ -33,8 +33,9 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_RS1.xml.gz",
     # Abu Dhabi Sports 1 & 2 HD + STARZPLAY Sports 1-3
     "https://epgshare01.online/epgshare01/epg_ripper_AE1.xml.gz",
-    # Arena Sport 1-10 HR (Croazia)
+    # Arena Sport 1-10 HR (Croazia) & SportKlub 1-12 HR
     "https://epgshare01.online/epgshare01/epg_ripper_HR1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_SPORTKLUB1.xml.gz",
     # Svizzera RSI LA 1-2
     "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz",
     # Brasile: ESPN 1-6 + SporTV 1-3
@@ -83,6 +84,11 @@ TARGET_IDS = {
     "Arena.Sport.1.HD.hr", "Arena.Sport.2.HD.hr", "Arena.Sport.3.HD.hr", "Arena.Sport.4.HD.hr",
     "Arena.Sport.5.HD.hr", "Arena.Sport.6.HD.hr", "Arena.Sport.7.HD.hr", "Arena.Sport.8.HD.hr",
     "Arena.Sport.9.HD.hr", "Arena.Sport.10.HD.hr",
+
+    # SportKlub 1-12 Croazia
+    "SportKlub.1.hr", "SportKlub.2.hr", "SportKlub.3.hr", "SportKlub.4.hr",
+    "SportKlub.5.hr", "SportKlub.6.hr", "SportKlub.7.hr", "SportKlub.8.hr",
+    "SportKlub.9.hr", "SportKlub.10.hr", "SportKlub.11.hr", "SportKlub.12.hr",
 
     # Sport 1-2 CZ & Eurosport SK
     "Sport1.cz", "Sport2.cz",
@@ -199,6 +205,20 @@ TARGET_IDS = {
 # 3. ID MAPPING (Normalizza e mappa varianti verso i target)
 # ==============================================================================
 ID_MAPPING = {
+    # --- SPORTKLUB 1-12 CROAZIA (da epg_ripper_SPORTKLUB1.xml.gz verso .hr) ---
+    "SK.1.HD.(HR).ba": ["SportKlub.1.hr"],
+    "SK.2.HR.(Portals).ba": ["SportKlub.2.hr"],
+    "SK.3.HR.(Portals).ba": ["SportKlub.3.hr"],
+    "SK.4.HD.HR.(Portals).ba": ["SportKlub.4.hr"],
+    "SK.5.HD.HR.(Portal).ba": ["SportKlub.5.hr"],
+    "SK.6.HR.(Portals).ba": ["SportKlub.6.hr"],
+    "SK.7.HD.(HR).ba": ["SportKlub.7.hr"],
+    "SK.8.HD.(HR).ba": ["SportKlub.8.hr"],
+    "SK.9.HD.(HR).ba": ["SportKlub.9.hr"],
+    "SK.10.HD.(HR).ba": ["SportKlub.10.hr"],
+    "SK.11.HD.HR.(Portals).ba": ["SportKlub.11.hr"],
+    "SK.12.HD.HR.(Portals).ba": ["SportKlub.12.hr"],
+
     # --- PRIMA SPORT ROMANIA (da RO1 e RO2 con parentesi) ---
     "Prima.Sport.1.ro": ["Prima.Sport.1.HD.ro"],
     "Prima.Sport.2.ro": ["Prima.Sport.2.HD.ro"],
@@ -364,6 +384,20 @@ ID_MAPPING = {
 }
 
 DISPLAY_NAMES = {
+    # SportKlub Croazia
+    "SportKlub.1.hr": "SportKlub 1",
+    "SportKlub.2.hr": "SportKlub 2",
+    "SportKlub.3.hr": "SportKlub 3",
+    "SportKlub.4.hr": "SportKlub 4",
+    "SportKlub.5.hr": "SportKlub 5",
+    "SportKlub.6.hr": "SportKlub 6",
+    "SportKlub.7.hr": "SportKlub 7",
+    "SportKlub.8.hr": "SportKlub 8",
+    "SportKlub.9.hr": "SportKlub 9",
+    "SportKlub.10.hr": "SportKlub 10",
+    "SportKlub.11.hr": "SportKlub 11",
+    "SportKlub.12.hr": "SportKlub 12",
+
     # Prima Sport Romania
     "Prima.Sport.1.HD.ro": "Prima Sport 1 HD",
     "Prima.Sport.2.HD.ro": "Prima Sport 2 HD",
@@ -622,6 +656,7 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
         # Verifica canali chiave
         canali_verifica = [
             "Prima.Sport.1.HD.ro", "Prima.Sport.2.HD.ro", "Prima.Sport.3.HD.ro",
+            "SportKlub.1.hr", "SportKlub.2.hr", "SportKlub.12.hr",
             "Ziggo.Sport.1.nl", "SporTV.br", "STARZPLAY.Sports.1.ae",
             "DAZN.1.Bar.es", "DSPORTS.(COL).(DTSC).co", "Fubo.Sports.1.us",
             "Sky.Sports.Premier.League.HD.ie", "Sky.Sports.16.mx",
