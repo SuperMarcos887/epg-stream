@@ -47,7 +47,7 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_UY1.xml.gz",
     # TNT Sports 1-4 UK/Irlanda + Sky Sports Premier League IE
     "https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz",
-    # Sport TV 1-7 Portogallo & Eleven Sports PT
+    # Sport TV 1-7 Portogallo, DAZN PT (Eleven) & Disney PT
     "https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz",
     # USA: CBS Golazo Network, Fox Deportes HD, Fox Sports 4K
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
@@ -126,13 +126,14 @@ TARGET_IDS = {
     "Sky.Sport.F1.HD.de", "Sky.Sport.F1.de",
     "Sky.Sport.News.de",
 
-    # Portogallo Sport TV & DAZN PT (Eleven)
+    # Portogallo Sport TV, DAZN PT (Eleven) & Disney PT
     "SPORT.TV1.HD.pt", "SPORT.TV2.HD.pt", "SPORT.TV3.HD.pt", "SPORT.TV4.HD.pt",
     "SPORT.TV5.HD.pt", "Sport.TV.6.HD.pt", "Sport.TV.7.HD.pt", "SPORT.TV+.HD.pt",
     "Sport.TV.1.pt", "Sport.TV.2.pt", "Sport.TV.3.pt", "Sport.TV.4.pt",
     "Sport.TV.5.pt", "Sport.TV.6.pt", "Sport.TV.7.pt",
     "DAZN.1.pt", "DAZN.2.pt", "DAZN.3.pt", "DAZN.4.pt", "DAZN.5.pt", "DAZN.6.pt",
     "eleven-sport1-pt", "eleven-sport2-pt", "eleven-sport3-pt", "eleven-sport4-pt", "eleven-sport5-pt", "eleven-sport6-pt",
+    "Disney.Channel.HD.pt", "Disney.Junior.HD.pt",
 
     # Svizzera RSI LA 1-2
     "RSI.La.1.ch", "RSI.La.2.ch", "RSI.LA.2.ch",
@@ -397,6 +398,10 @@ DISPLAY_NAMES = {
     "SportKlub.10.hr": "SportKlub 10",
     "SportKlub.11.hr": "SportKlub 11",
     "SportKlub.12.hr": "SportKlub 12",
+
+    # Disney PT
+    "Disney.Channel.HD.pt": "Disney Channel",
+    "Disney.Junior.HD.pt": "Disney Junior",
 
     # Prima Sport Romania
     "Prima.Sport.1.HD.ro": "Prima Sport 1 HD",
@@ -665,6 +670,8 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
             "RSI.LA.2.ch", "Sky.Sport..251.it", "beINSports1.au",
             "CBS.Sports.Golazo.Network.us2", "SPORT.TV1.HD.pt",
             "TNT.Sports.1.HD.ie", "Sky.Sport.F1.de", "ESPN.MX.mx",
+            "Disney.Channel.HD.pt", "Disney.Junior.HD.pt",
+            "DAZN.1.pt", "DAZN.5.pt",
             "eleven-sport1-pt", "inter-it", "Eurosport.Italia.it"
         ]
         print("\n--- STATO VERIFICA CANALI CHIAVE ---")
