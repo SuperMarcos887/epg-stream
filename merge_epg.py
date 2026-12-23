@@ -7,7 +7,7 @@ import requests
 import xml.etree.ElementTree as ET
 
 # ==============================================================================
-# 1. LE 27 SORGENTI EPG COMPLETE
+# 1. LE 29 SORGENTI EPG COMPLETE
 # ==============================================================================
 EPG_URLS = [
     # Nazionali e Sky Sport Italia / Cinema / DAZN
@@ -27,8 +27,12 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz",
     # Spagna: DAZN 1-2 Bar
     "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz",
-    # Setanta Sports 1 & 2 HD (Lettonia / Baltici)
+    # Setanta Sports 1 & 2 HD + Go3 Sport 1-3 & Open (Lettonia / Baltici)
     "https://epgshare01.online/epgshare01/epg_ripper_LV1.xml.gz",
+    # Albania: Sport 1-6 (mappati su Tring Sport 1-6)
+    "https://epgshare01.online/epgshare01/epg_ripper_AL1.xml.gz",
+    # Norvegia: V Sport 1-3 & V Sport+
+    "https://epgshare01.online/epgshare01/epg_ripper_NO1.xml.gz",
     # Arena Sport Premium 1 e Arena Sport 2-5 (Bosnia / Serbia)
     "https://epgshare01.online/epgshare01/epg_ripper_RS1.xml.gz",
     # Abu Dhabi Sports 1 & 2 HD + STARZPLAY Sports 1-3
@@ -47,7 +51,7 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_UY1.xml.gz",
     # TNT Sports 1-4 UK/Irlanda + Sky Sports Premier League IE
     "https://epgshare01.online/epgshare01/epg_ripper_IE1.xml.gz",
-    # Sport TV 1-7 Portogallo, DAZN PT (Eleven) & Disney PT
+    # Sport TV 1-7 Portogallo & Eleven Sports PT
     "https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz",
     # USA: CBS Golazo Network, Fox Deportes HD, Fox Sports 4K
     "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
@@ -74,8 +78,16 @@ TARGET_IDS = {
     "AD.Sports.1.HD.ae", "AD.Sports.2.HD.ae",
     "STARZPLAY.Sports.1.ae", "STARZPLAY.Sports.2.ae", "STARZPLAY.Sports.3.ae",
 
-    # Setanta Sports Baltici
+    # Setanta Sports & Go3 Sport Baltici
     "Setanta.Sports.1.HD.lv", "Setanta.Sports.2.HD.lv",
+    "Go3.Sport.1.HD.lv", "Go3.Sport.2.HD.lv", "Go3.Sport.3.HD.lv", "Go3.Sport.Open.HD.lv",
+
+    # Albania: Tring Sport 1-7
+    "Tring.Sport.1.al", "Tring.Sport.2.al", "Tring.Sport.3.al",
+    "Tring.Sport.4.al", "Tring.Sport.5.al", "Tring.Sport.6.al", "Tring.Sport.7.al",
+
+    # Norvegia: V Sport 1-3 & V Sport+
+    "V.Sport.1.no", "V.Sport.2.no", "V.Sport.3.no", "V.Sport.+.no",
 
     # Arena Sport Bosnia / Serbia
     "Arena.PREMIUM.1.rs", "Arena.Sport.2.rs", "Arena.Sport.3.rs", "Arena.Sport.4.rs", "Arena.Sport.5.rs",
@@ -206,6 +218,20 @@ TARGET_IDS = {
 # 3. ID MAPPING (Normalizza e mappa varianti verso i target)
 # ==============================================================================
 ID_MAPPING = {
+    # --- ALBANIA: TRING SPORT 1-6 (da epg_ripper_AL1.xml.gz) ---
+    "Sport.1.al": ["Tring.Sport.1.al"],
+    "Sport.2.al": ["Tring.Sport.2.al"],
+    "Sport.3.al": ["Tring.Sport.3.al"],
+    "Sport.4.al": ["Tring.Sport.4.al"],
+    "Sport.5.al": ["Tring.Sport.5.al"],
+    "Sport.6.al": ["Tring.Sport.6.al"],
+
+    # --- NORVEGIA: V SPORT 1-3 & + (da epg_ripper_NO1.xml.gz) ---
+    "V.Sport.1.Norway.(NO,nb-NO).no": ["V.Sport.1.no"],
+    "V.Sport.2.Norway.(NO,nb-NO).no": ["V.Sport.2.no"],
+    "V.Sport.3.Norway.(NO,nb-NO).no": ["V.Sport.3.no"],
+    "V.Sport.+.Norway.(NO,nb-NO).no": ["V.Sport.+.no"],
+
     # --- SPORTKLUB 1-12 CROAZIA (da epg_ripper_SPORTKLUB1.xml.gz verso .hr) ---
     "SK.1.HD.(HR).ba": ["SportKlub.1.hr"],
     "SK.2.HR.(Portals).ba": ["SportKlub.2.hr"],
@@ -385,6 +411,21 @@ ID_MAPPING = {
 }
 
 DISPLAY_NAMES = {
+    # Tring Sport Albania
+    "Tring.Sport.1.al": "Tring Sport 1",
+    "Tring.Sport.2.al": "Tring Sport 2",
+    "Tring.Sport.3.al": "Tring Sport 3",
+    "Tring.Sport.4.al": "Tring Sport 4",
+    "Tring.Sport.5.al": "Tring Sport 5",
+    "Tring.Sport.6.al": "Tring Sport 6",
+    "Tring.Sport.7.al": "Tring Sport 7",
+
+    # V Sport Norvegia
+    "V.Sport.1.no": "V Sport 1",
+    "V.Sport.2.no": "V Sport 2",
+    "V.Sport.3.no": "V Sport 3",
+    "V.Sport.+.no": "V Sport+",
+
     # SportKlub Croazia
     "SportKlub.1.hr": "SportKlub 1",
     "SportKlub.2.hr": "SportKlub 2",
@@ -670,6 +711,9 @@ def process_epg(output_gz_path: str = "epg.xml.gz"):
             "RSI.LA.2.ch", "Sky.Sport..251.it", "beINSports1.au",
             "CBS.Sports.Golazo.Network.us2", "SPORT.TV1.HD.pt",
             "TNT.Sports.1.HD.ie", "Sky.Sport.F1.de", "ESPN.MX.mx",
+            "Tring.Sport.1.al", "Tring.Sport.2.al", "Tring.Sport.3.al",
+            "Go3.Sport.1.HD.lv", "Go3.Sport.2.HD.lv", "Go3.Sport.3.HD.lv", "Go3.Sport.Open.HD.lv",
+            "V.Sport.1.no", "V.Sport.2.no", "V.Sport.3.no", "V.Sport.+.no",
             "Disney.Channel.HD.pt", "Disney.Junior.HD.pt",
             "DAZN.1.pt", "DAZN.5.pt",
             "eleven-sport1-pt", "inter-it", "Eurosport.Italia.it"
