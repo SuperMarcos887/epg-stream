@@ -31,8 +31,6 @@ EPG_URLS = [
     "https://epgshare01.online/epgshare01/epg_ripper_LV1.xml.gz",
     # Albania: Sport 1-6 (mappati su Tring Sport 1-6)
     "https://epgshare01.online/epgshare01/epg_ripper_AL1.xml.gz",
-    # Norvegia: V Sport 1-3 & V Sport+
-    "https://epgshare01.online/epgshare01/epg_ripper_NO1.xml.gz",
     # Arena Sport Premium 1 e Arena Sport 2-5 (Bosnia / Serbia)
     "https://epgshare01.online/epgshare01/epg_ripper_RS1.xml.gz",
     # Abu Dhabi Sports 1 & 2 HD + STARZPLAY Sports 1-3
